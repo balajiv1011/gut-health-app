@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gut-health daily</title>
+<meta name="description" content="Daily gut-health coach: schedule, South Indian menu, 9 challenges and grocery list.">
+<meta name="theme-color" content="#1f4d2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf5;--card:#fff;--ink:#17221a;--mute:#5c6b60;--leaf:#1f4d2b;--leafink:#f5f8f2;--turm:#f2b705;--line:#e3e6dc;--done:#e9f2e3;--veg:#2e7d32;--nv:#b23a1e}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a13;--card:#16261b;--ink:#eef3ea;--mute:#a5b5a8;--leaf:#2f6b3e;--line:#24382a;--done:#1d3523;--veg:#7bc47f;--nv:#f08a6c}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--leaf);color:var(--leafink);padding:calc(14px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;z-index:2}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:26px;line-height:1.1;margin:0 0 2px;font-weight:800}
+.sub{opacity:.85;margin:0 0 10px;font-size:15px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding-bottom:12px}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--turm) calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
+.ring b{width:66px;height:66px;border-radius:50%;background:var(--leaf);display:grid;place-items:center;font-size:24px;font-weight:800;line-height:1;text-align:center}
+.ring small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.next{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 12px}
+.next .t{font-size:13px;opacity:.8}.next .l{font-weight:600;font-size:16px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;color:var(--leafink);opacity:.75;font:600 15px system-ui,sans-serif;padding:10px 12px;border-bottom:3px solid transparent;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{opacity:1;border-color:var(--turm)}
+main{padding:14px 14px 40px}
+section{display:none}section.on{display:block}
+h2{font-size:19px;margin:20px 0 8px}h2:first-child{margin-top:2px}
+.row{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;cursor:pointer}
+.row.done{background:var(--done)}
+.row.done .l{text-decoration:line-through;opacity:.7}
+.row.now{border:2px solid var(--turm)}
+.row input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--leaf);flex:none}
+.tm{flex:none;width:64px;font-weight:600;color:var(--mute);font-size:14px;padding-top:2px}
+.l{font-weight:600}.d{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:1px}
+.tag.today{background:var(--turm);color:#231a00}
+.tag.veg{border:1.5px solid var(--veg);color:var(--veg)}
+.tag.nv{border:1.5px solid var(--nv);color:var(--nv)}
+.meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.meal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.meal .k{font-size:13px;color:var(--mute)}
+.daybar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:block;font-size:14px;color:var(--mute)}
+input[type=number],input[type=time]{width:100%;font:16px system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.btn{font:600 15px system-ui,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--leaf);color:var(--leafink);cursor:pointer}
+.btn.alt{background:var(--turm);color:#231a00}
+.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:focus-visible,nav button:focus-visible,.row:focus-within{outline:3px solid var(--turm);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:600 14px system-ui,sans-serif;border:0;padding:8px 12px;min-height:40px;background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--leaf);color:var(--leafink)}
+.gsec{font-size:14px;font-weight:600;color:var(--mute);margin:14px 0 6px}
+.q{margin-left:auto;font-weight:600;white-space:nowrap}
+.note{font-size:14px;color:var(--mute)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.week{display:grid;gap:8px}
+.wd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.wd.today{border:2px solid var(--turm)}
+.wd .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.msg{font-size:14px;margin-top:6px;color:var(--mute)}
+.hist{display:flex;gap:4px;align-items:flex-end;height:70px;margin:6px 0}
+.hist div{flex:1;background:var(--leaf);border-radius:4px 4px 0 0;min-height:3px}
+.hist div.t{background:var(--turm)}
+.hl{display:flex;gap:4px;font-size:11px;color:var(--mute)}.hl span{flex:1;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
+#installBanner{display:none;background:var(--turm);color:#231a00;padding:10px 14px;text-align:center;font-weight:600}
+#installBanner button{margin-left:8px}
+</style>
+</head>
+<body>
+<div id="installBanner">Add this app to your home screen <button class="btn sm" id="installBtn">Install</button></div>
+<header><div class="wrap">
+  <h1>Gut-health daily</h1>
+  <p class="sub" id="dateline">Your 9 challenges, one day at a time</p>
+  <div class="hero">
+    <div class="ring" id="ring" style="--p:0"><b><span><span id="score">0</span><small>of 9</small></span></b></div>
+    <div class="next"><div class="t" id="nextT">Up next</div><div class="l" id="nextL">…</div></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-v="today" aria-selected="true">Today</button>
+    <button role="tab" data-v="challenges" aria-selected="false">Challenges</button>
+    <button role="tab" data-v="grocery" aria-selected="false">Groceries</button>
+    <button role="tab" data-v="week" aria-selected="false">Week</button>
+    <button role="tab" data-v="settings" aria-selected="false">Settings</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section id="today" class="on">
+    <div class="daybar"><span id="dayType"></span><button class="btn ghost sm" id="vegToggle"></button></div>
+    <h2>Today's meals</h2>
+    <div class="meals" id="meals"></div>
+    <h2>Schedule</h2>
+    <div id="sched"></div>
+  </section>
+
+  <section id="challenges">
+    <h2>Tick what you did today</h2>
+    <div id="chal"></div>
+    <h2>Log</h2>
+    <div class="nums">
+      <label class="f">Steps<input type="number" id="steps" inputmode="numeric" min="0" step="100" placeholder="8000"></label>
+      <label class="f">Water (litres)<input type="number" id="water" inputmode="decimal" min="0" step="0.25" placeholder="2.5"></label>
+      <label class="f">Sleep (hours)<input type="number" id="sleep" inputmode="decimal" min="0" step="0.5" placeholder="7"></label>
+    </div>
+    <h2>Last 14 days</h2>
+    <div class="hist" id="hist"></div><div class="hl" id="histl"></div>
+    <p class="note">Saved on this phone. Use "Back up" in Settings now and then.</p>
+  </section>
+
+  <section id="grocery">
+    <h2 id="gtitle">Buy for tomorrow</h2>
+    <div class="bar">
+      <div class="seg" id="gdays"><button data-n="1" aria-pressed="true">Tomorrow</button><button data-n="3" aria-pressed="false">3 days</button><button data-n="7" aria-pressed="false">Week</button></div>
+      <button class="btn alt" id="gshare">Share list</button>
+    </div>
+    <p class="note" id="gnote">For 1 person. Skip what you already have. Tick items as you buy them.</p>
+    <div id="glist"></div>
+    <p class="msg" id="gmsg"></p>
+  </section>
+
+  <section id="week">
+    <h2>Next 7 days</h2>
+    <p class="note">No non-veg on Tuesday, Saturday, Amavasai and Kiruthigai. Tap "Make veg" for any other day you want veg.</p>
+    <div class="week" id="wk"></div>
+    <h2>Coming veg days</h2>
+    <div id="special"></div>
+  </section>
+
+  <section id="settings">
+    <h2>Reminders on this phone</h2>
+    <div class="card">
+      <p style="margin-top:0">The app pops up each step of your schedule. It works best when the app was opened recently. For alarms that never miss, also add the calendar file below.</p>
+      <div class="bar"><button class="btn" id="nbtn">Turn on reminders</button><button class="btn ghost" id="ntest" hidden>Send a test</button></div>
+      <p class="msg" id="nmsg"></p>
+    </div>
+    <div class="card">
+      <b>Alarms through Google Calendar (most reliable)</b>
+      <ol class="steps">
+        <li>Tap the button to download your schedule.</li>
+        <li>Open the downloaded file and pick Google Calendar, or on a computer go to calendar.google.com, Settings, Import.</li>
+        <li>Each step then rings every day.</li>
+      </ol>
+      <div class="bar"><button class="btn alt" id="ics">Download calendar file</button></div>
+      <p class="note">If you change your times below, download and import it again (delete the old events first).</p>
+      <p class="msg" id="imsg"></p>
+    </div>
+
+    <h2>My times</h2>
+    <div class="card">
+      <div class="times">
+        <label class="f">Wake up<input type="time" id="t-wake"></label>
+        <label class="f">Breakfast (8 to 10 AM)<input type="time" id="t-B" min="08:00" max="10:00"></label>
+        <label class="f">Lunch (1 to 2:30 PM)<input type="time" id="t-L" min="13:00" max="14:30"></label>
+        <label class="f">Dinner (7 to 9 PM)<input type="time" id="t-D" min="19:00" max="21:00"></label>
+        <label class="f">Sleep<input type="time" id="t-bed"></label>
+      </div>
+      <p class="msg" id="fastmsg"></p>
+    </div>
+
+    <h2>Backup</h2>
+    <div class="card">
+      <p style="margin-top:0">Your ticks are saved only on this phone. Save a backup file before changing phones or clearing Chrome.</p>
+      <div class="bar"><button class="btn ghost" id="bexp">Back up</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore<input type="file" id="bimp" accept=".json,application/json" hidden></label></div>
+      <p class="msg" id="bmsg"></p>
+    </div>
+    <p class="note" id="ver"></p>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
