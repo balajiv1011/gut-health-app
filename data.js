@@ -17,7 +17,7 @@ GUT.CHALLENGES = [
   "One no-grain meal (dinner)"
 ];
 
-const I = s => s.split(",").map(x => { const [n, q, u, c] = x.split("|"); return [n.trim(), +q, u, c]; });
+const I = s => s.split(/,(?![^(]*\))/).map(x => { const [n, q, u, c] = x.split("|"); return [n.trim(), +q, u, c]; });
 
 // Non-veg menu by weekday (0 = Sunday). Tuesday and Saturday are always veg, so they are null.
 GUT.NONVEG = [
@@ -82,3 +82,38 @@ GUT.SPECIAL = {
   "2027-12-11": "Kiruthigai"
 };
 GUT.SPECIAL_UNTIL = "2027-12-31";
+
+// ---- Tips from Dr Rohini Patil's visceral-fat video (added Dec 2026) ----
+// Same high-protein breakfast every day (about 30 g protein). Chosen in Settings.
+GUT.BREAKFASTS = {
+  oats: { name: "Protein oats (same every day)",
+    meal: ["Protein oats: oats + whey + curd + guava/apple + chia", I("Rolled oats|50|g|g,Whey protein (plain)|1|scoop|p,Thick curd|100|g|d,Guava or apple|100|g|v,Chia seeds|1|tbsp|p")],
+    recipe: [
+      "Night before: put 50 g rolled oats in a bowl or jar.",
+      "Add 100 g thick curd (hung curd is best) and about 100 ml water or milk. Stir in 1 tbsp chia seeds.",
+      "Add 1 scoop plain whey protein and mix until smooth. Cover and keep in the fridge overnight.",
+      "Morning: stir, top with 100 g chopped guava or apple. Eat cold, no sugar.",
+      "No time the night before? Soak oats and chia in hot water for 10 minutes, then mix in curd and whey."
+    ],
+    note: "About 30 to 35 g protein with 1 scoop. The video uses 2 scoops; start with 1. If you have kidney disease, ask your doctor how much protein is right." },
+  chilla: { name: "Paneer moong dal chilla (same every day)",
+    meal: ["Paneer moong dal chilla (2) + a katori of curd", I("Moong dal|60|g|g,Paneer|50|g|d,Curd|150|g|d,Onion & coriander|50|g|v")],
+    recipe: [
+      "Night before: soak 60 g moong dal (yellow) in water.",
+      "Morning: grind with a little ginger, green chilli and salt into a thick batter.",
+      "Spread on a hot tawa like a dosa, sprinkle 50 g grated paneer, onion and coriander on top. A few drops of oil.",
+      "Cook both sides. Makes 2 chillas. Eat with a katori of curd."
+    ],
+    note: "About 25 to 30 g protein. Veg, so fine on every day including veg days." },
+  rotate: { name: "South Indian menu (changes daily)" }
+};
+
+// Extra daily habits from the video, ticked separately (your score stays out of 9).
+GUT.HABITS = [
+  ["protein", "30 g protein breakfast"],
+  ["noliquid", "No liquid calories (only water, chaas, lemon water, green tea, black coffee; no sugar)"],
+  ["nocaf", "No tea or coffee after 12 noon"],
+  ["nosnack", "Nothing to eat after dinner"],
+  ["phone", "Phone away 30 min before bed, charged outside the bedroom"],
+  ["bedtime", "Slept at my usual bedtime (within 30 min)"]
+];

@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -9,18 +9,19 @@ const fmtT = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? 
 const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const hhmm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
 const DN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const { CHALLENGES: CH, SECTIONS: S, NONVEG, VEG, DAILY, SPECIAL, SPECIAL_UNTIL } = window.GUT;
+const { CHALLENGES: CH, SECTIONS: S, NONVEG, VEG, DAILY, SPECIAL, SPECIAL_UNTIL, BREAKFASTS, HABITS } = window.GUT;
 
 // ---------- storage ----------
 const KEY = "gut-app";
-let state = { days: {}, groc: {}, cfg: {}, veg: {}, remind: false };
+let state = { days: {}, groc: {}, cfg: {}, veg: {}, remind: false, waist: [] };
 try { state = Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 for (const k of ["days", "groc", "cfg", "veg"]) state[k] = state[k] || {};
+if (!Array.isArray(state.waist)) state.waist = [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 let today = ymd(new Date());
-const day = k => { const d = state.days[k] || (state.days[k] = { c: Array(9).fill(false), s: {}, steps: "", water: "", sleep: "" }); d.s = d.s || {}; return d; };
+const day = k => { const d = state.days[k] || (state.days[k] = { c: Array(9).fill(false), s: {}, steps: "", water: "", sleep: "" }); d.s = d.s || {}; d.h = d.h || {}; return d; };
 
 // ---------- veg days ----------
 function dayInfo(date) {
@@ -31,27 +32,32 @@ function dayInfo(date) {
   const fixed = why.length > 0;            // Tue/Sat/Amavasai/Kiruthigai: always veg
   let veg = fixed;
   if (!fixed && state.veg[k]) { veg = true; why.push("your choice"); }
-  return { k, dow, veg, fixed, why, m: veg ? VEG[dow] : NONVEG[dow] };
+  let m = veg ? VEG[dow] : NONVEG[dow];
+  const bf = BREAKFASTS[bmode()];
+  if (bf && bf.meal) m = Object.assign({}, m, { B: bf.meal });
+  return { k, dow, veg, fixed, why, m };
 }
 
 // ---------- schedule ----------
+const bmode = () => state.cfg.bmode || "oats";
 const cfg = () => ({ wake: state.cfg.wake || "06:15", b: state.cfg.b || "09:45", l: state.cfg.l || "14:00", d: state.cfg.d || "19:15", bed: state.cfg.bed || "22:30" });
 function sched() {
   const c = cfg(), W = mins(c.wake), B = mins(c.b), L = mins(c.l), D = mins(c.d), Z = mins(c.bed);
   return [
     ["wake", c.wake, "Wake up: 500 ml warm water + 20 deep breaths", "", [2, 6]],
-    ["work", hhmm(W + 15), "30 min workout", "Brisk walk, yoga or bodyweight", [5]],
+    ["work", hhmm(W + 15), "Japanese interval walk (40 min)", "5 min easy warm-up, then 5 rounds of 3 min fast + 3 min easy, then 5 min cool-down", [5]],
     ["bf", c.b, "Breakfast", "B", [7]],
     ["w1", hhmm(B + 30), "10 min walk", "", [0]],
     ["h2o", hhmm(Math.round((B + L) / 2 / 15) * 15), "Water check", "Aim for 1 L done by now", [2]],
+    ["nocaf", "12:00", "Last tea or coffee of the day", "No tea or coffee after noon. Water, chaas or lemon water (no sugar) only", []],
     ["lu", c.l, "Lunch", "L", [7]],
     ["w2", hhmm(L + 30), "10 min walk", "", [0]],
-    ["tea", hhmm(Math.round((L + D) / 2 / 15) * 15), "Herbal tea + fruit", "Ginger, tulsi or jeera water. Guava, papaya or orange", [4]],
+    ["tea", hhmm(Math.round((L + D) / 2 / 15) * 15), "Herbal tea + fruit", "Caffeine-free: ginger, tulsi or jeera water, no sugar. Guava, papaya or orange", [4]],
     ["di", c.d, "Dinner, no grains", "D", [8]],
-    ["w3", hhmm(D + 30), "10 min walk", "Kitchen closed until breakfast", [0, 1]],
+    ["w3", hhmm(D + 30), "10 min walk", "Kitchen closed: nothing to eat until breakfast", [0, 1]],
     ["br", hhmm(D + 75), "Evening 20 deep breaths", "", [6]],
-    ["off", hhmm(Z - 30), "Screens off, wind down", "", [3]],
-    ["bed", c.bed, "20 deep breaths in bed, then sleep", "", [3, 6]]
+    ["off", hhmm(Z - 30), "Phone away, wind down", "Put the phone to charge outside the bedroom", [3]],
+    ["bed", c.bed, "20 deep breaths in bed, then sleep", "Same bedtime every night, weekends too", [3, 6]]
   ].sort((a, b) => mins(a[1]) - mins(b[1]));
 }
 const stepText = (s, info) => s[3].length === 1 ? info.m[s[3]][0] : s[3];
@@ -82,6 +88,8 @@ function renderToday() {
   vt.onclick = () => { toggleVeg(info.k); };
   $("meals").innerHTML = [["B", "Breakfast · " + fmtT(c.b)], ["L", "Lunch · " + fmtT(c.l)], ["D", "Dinner · " + fmtT(c.d) + ", no grains"]]
     .map(([k, t]) => `<div class="meal"><div class="k">${esc(t)}</div><div class="l">${esc(info.m[k][0])}</div></div>`).join("");
+  const bf = BREAKFASTS[bmode()];
+  $("recipe").innerHTML = bf && bf.recipe ? `<details class="card"><summary><b>How to make: ${esc(bf.name.replace(/ \(.*\)/, ""))}</b></summary><ol class="steps">${bf.recipe.map(r => `<li>${esc(r)}</li>`).join("")}</ol><p class="note">${esc(bf.note)}</p></details>` : "";
   const ni = sc.findIndex(s => mins(s[1]) >= cur - 10);
   $("sched").innerHTML = sc.map((s, i) => {
     const on = !!d.s[s[0]], ds = stepText(s, info);
@@ -92,7 +100,9 @@ function renderToday() {
 function renderChal() {
   const d = day(today);
   $("chal").innerHTML = CH.map((c, i) => `<label class="row${d.c[i] ? " done" : ""}"><input type="checkbox" data-c="${i}"${d.c[i] ? " checked" : ""}><span><span class="l">${i + 1}. ${esc(c)}</span></span></label>`).join("");
+  $("habits").innerHTML = HABITS.map(([id, t]) => `<label class="row${d.h[id] ? " done" : ""}"><input type="checkbox" data-h="${id}"${d.h[id] ? " checked" : ""}><span><span class="l">${esc(t)}</span></span></label>`).join("");
   for (const f of ["steps", "water", "sleep"]) if (document.activeElement !== $(f)) $(f).value = d[f] ?? "";
+  renderWaist();
   const bars = [], lbls = [];
   for (let i = 13; i >= 0; i--) {
     const k = ymd(addD(new Date(), -i)), x = state.days[k], n = x ? x.c.filter(Boolean).length : 0;
@@ -113,12 +123,30 @@ function groceryItems(n) {
   }
   return [...tot.values()];
 }
-const qty = o => o.u === "g" ? (o.q >= 1000 ? (o.q / 1000).toFixed(1).replace(/\.0$/, "") + " kg" : o.q + " g") : o.u === "pcs" ? o.q + (o.q > 1 ? " pcs" : " pc") : o.q + (o.q > 1 ? " bunches" : " bunch");
+const qty = o => o.u === "g" ? (o.q >= 1000 ? (o.q / 1000).toFixed(1).replace(/\.0$/, "") + " kg" : o.q + " g") : o.u === "pcs" ? o.q + (o.q > 1 ? " pcs" : " pc") : o.u === "bunch" ? o.q + (o.q > 1 ? " bunches" : " bunch") : o.q + " " + o.u + (o.q > 1 && o.u === "scoop" ? "s" : "");
 function groceryText(it, g, days) {
   return (gN === 1 ? "Groceries for " + days[0] : "Groceries for " + gN + " days") + "\n" + Object.entries(S).map(([sk, sn]) => {
     const r = it.filter(o => o.s === sk && !g[o.nm + "|" + o.u]);
     return r.length ? "\n" + sn + "\n" + r.map(o => "- " + o.nm + ": " + qty(o)).join("\n") : "";
   }).join("");
+}
+function renderWaist() {
+  if (document.activeElement !== $("height")) $("height").value = state.height || "";
+  const h = +state.height, w = state.waist.slice().sort((a, b) => a.d < b.d ? -1 : 1);
+  const ratio = x => (x / h).toFixed(2);
+  let html = "";
+  if (!h) html = `<p class="note">Enter your height once, then your waist.</p>`;
+  else if (!w.length) html = `<p class="note">Measure your waist at the belly button, relaxed, in cm.</p>`;
+  else {
+    const last = w[w.length - 1], r = last.cm / h, first = w[0];
+    const next = addD(new Date(last.d + "T00:00:00"), 14);
+    html = `<div class="card"><b style="font-size:22px">${ratio(last.cm)}</b> <span class="tag ${r < 0.5 ? "veg" : "nv"}">${r < 0.5 ? "Below 0.5: healthy range" : "Target: below 0.5"}</span>`
+      + `<div class="d">Waist ${esc(last.cm)} cm on ${new Date(last.d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`
+      + (w.length > 1 ? ` · ${(last.cm - first.cm > 0 ? "+" : "") + (last.cm - first.cm).toFixed(1)} cm since ${new Date(first.d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : "")
+      + `</div><div class="d">For a ratio under 0.5 your waist needs to be under ${(h * 0.5).toFixed(0)} cm. Measure again on ${next.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}.</div></div>`
+      + w.slice(-6).reverse().map(x => `<div class="row" style="cursor:default"><span class="l">${new Date(x.d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span><span class="q">${esc(x.cm)} cm · ${ratio(x.cm)}</span><button class="btn ghost sm" data-wdel="${x.d}" aria-label="Delete">✕</button></div>`).join("");
+  }
+  $("waistOut").innerHTML = html;
 }
 function renderGroc() {
   const days = [];
@@ -164,6 +192,7 @@ function renderSettings() {
   $("fastmsg").textContent = `Dinner done by ${fmtT(hhmm(end))}, breakfast at ${fmtT(c.b)}: ${fast.toFixed(1).replace(/\.0$/, "")} hours fasting`
     + (fast < 14 ? ". That's under 14: move dinner earlier or breakfast later." : ", which meets the 14:10 challenge.")
     + ` Sleep window: ${sleepH.toFixed(1).replace(/\.0$/, "")} hours.`;
+  $("bmode").innerHTML = Object.entries(BREAKFASTS).map(([k, b]) => `<button data-b="${k}" aria-pressed="${bmode() === k}">${esc(b.name)}</button>`).join("");
   renderNotifStatus();
   $("ver").textContent = "App version " + APP_VERSION;
 }
@@ -188,12 +217,22 @@ document.addEventListener("change", e => {
     const id = t.dataset.s, sc = sched(); d.s[id] = t.checked;
     if (t.checked) { const it = sc.find(s => s[0] === id); for (const c of it[4]) if (sc.filter(s => s[4].includes(c)).every(s => d.s[s[0]])) d.c[c] = true; }
     save(); renderToday(); renderChal(); renderHero();
-  } else if (t.dataset.c != null) { d.c[+t.dataset.c] = t.checked; save(); renderChal(); renderHero(); }
+  } else if (t.dataset.h != null) { d.h[t.dataset.h] = t.checked; save(); renderChal(); }
+  else if (t.dataset.c != null) { d.c[+t.dataset.c] = t.checked; save(); renderChal(); renderHero(); }
   else if (t.dataset.g != null) {
     const key = ymd(addD(new Date(), 1)) + "/" + gN, g = state.groc[key] || (state.groc[key] = {});
     g[t.dataset.g] = t.checked; save(); renderGroc();
   }
 });
+$("bmode").addEventListener("click", e => { const b = e.target.closest("button[data-b]"); if (!b) return; state.cfg.bmode = b.dataset.b; save(); renderAll(); scheduleTriggers(); });
+$("height").addEventListener("change", e => { const v = parseFloat(e.target.value); state.height = v > 100 && v < 230 ? v : ""; save(); renderWaist(); });
+$("waistAdd").onclick = () => {
+  const v = parseFloat($("waist").value);
+  if (!(v > 40 && v < 200)) { $("waistOut").insertAdjacentHTML("afterbegin", `<p class="msg">Enter waist in cm, for example 92.</p>`); return; }
+  const k = ymd(new Date()); state.waist = state.waist.filter(x => x.d !== k); state.waist.push({ d: k, cm: v });
+  $("waist").value = ""; save(); renderWaist();
+};
+$("waistOut").addEventListener("click", e => { const b = e.target.closest("button[data-wdel]"); if (!b) return; state.waist = state.waist.filter(x => x.d !== b.dataset.wdel); save(); renderWaist(); });
 $("wk").addEventListener("click", e => { const b = e.target.closest("button[data-veg]"); if (b) toggleVeg(b.dataset.veg); });
 for (const f of ["steps", "water", "sleep"]) $(f).addEventListener("input", e => { day(today)[f] = e.target.value; save(); });
 for (const [k, key, lo, hi] of [["wake", "wake"], ["B", "b", "08:00", "10:00"], ["L", "l", "13:00", "14:30"], ["D", "d", "19:00", "21:00"], ["bed", "bed"]])
@@ -241,7 +280,7 @@ $("bimp").addEventListener("change", async e => {
   try {
     const x = JSON.parse(await f.text());
     if (!x || typeof x.days !== "object") throw new Error("bad");
-    state = Object.assign({ days: {}, groc: {}, cfg: {}, veg: {}, remind: false }, x);
+    state = Object.assign({ days: {}, groc: {}, cfg: {}, veg: {}, remind: false, waist: [] }, x);
     save(); renderAll(); $("bmsg").textContent = "Restored.";
   } catch (err) { $("bmsg").textContent = "That file isn't a Gut-health backup."; }
   e.target.value = "";

@@ -98,6 +98,7 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
     <div class="daybar"><span id="dayType"></span><button class="btn ghost sm" id="vegToggle"></button></div>
     <h2>Today's meals</h2>
     <div class="meals" id="meals"></div>
+    <div id="recipe" style="margin-top:8px"></div>
     <h2>Schedule</h2>
     <div id="sched"></div>
   </section>
@@ -105,6 +106,9 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
   <section id="challenges">
     <h2>Tick what you did today</h2>
     <div id="chal"></div>
+    <h2>Extra habits</h2>
+    <p class="note">From the visceral-fat video. Not counted in your score.</p>
+    <div id="habits"></div>
     <h2>Log</h2>
     <div class="nums">
       <label class="f">Steps<input type="number" id="steps" inputmode="numeric" min="0" step="100" placeholder="8000"></label>
@@ -113,6 +117,14 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
     </div>
     <h2>Last 14 days</h2>
     <div class="hist" id="hist"></div><div class="hl" id="histl"></div>
+    <p class="note">Steps: build up slowly from 8,000 toward 12,000 a day.</p>
+    <h2>Waist-to-height ratio</h2>
+    <div class="nums">
+      <label class="f">Height (cm)<input type="number" id="height" inputmode="decimal" min="100" max="230" placeholder="170"></label>
+      <label class="f">Waist today (cm)<input type="number" id="waist" inputmode="decimal" min="40" max="200" step="0.5" placeholder="90"></label>
+    </div>
+    <div class="bar"><button class="btn" id="waistAdd">Save waist</button></div>
+    <div id="waistOut"></div>
     <p class="note">Saved on this phone. Use "Back up" in Settings now and then.</p>
   </section>
 
@@ -164,6 +176,16 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
         <label class="f">Sleep<input type="time" id="t-bed"></label>
       </div>
       <p class="msg" id="fastmsg"></p>
+    </div>
+
+    <h2>Breakfast</h2>
+    <div class="card">
+      <p style="margin-top:0">The video suggests the same 30 g protein breakfast every day for 2 weeks.</p>
+      <div class="seg" id="bmode" style="flex-direction:column;display:flex"></div>
+    </div>
+    <div class="card">
+      <b>Interval walking: check first</b>
+      <p class="note" style="margin-bottom:0">If you have a heart condition, knee or joint problems, or take insulin, ask your doctor before doing the fast 3-minute rounds. Walk at an easy pace until then.</p>
     </div>
 
     <h2>Backup</h2>
