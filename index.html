@@ -47,7 +47,7 @@ h2{font-size:19px;margin:20px 0 8px}h2:first-child{margin-top:2px}
 .daybar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label.f{display:block;font-size:14px;color:var(--mute)}
-input[type=number],input[type=time]{width:100%;font:16px system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+input[type=number],input[type=time],input[type=date]{width:100%;font:16px system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
 .btn{font:600 15px system-ui,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--leaf);color:var(--leafink);cursor:pointer}
 .btn.alt{background:var(--turm);color:#231a00}
 .btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
@@ -72,6 +72,17 @@ input[type=number],input[type=time]{width:100%;font:16px system-ui,sans-serif;pa
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 .times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
+.pro{float:right;font-weight:600;color:var(--leaf)}
+@media (prefers-color-scheme:dark){.pro{color:var(--turm)}}
+.meal details{margin-top:6px}.meal summary,.card summary{cursor:pointer;color:var(--leaf);font-weight:600;min-height:32px}
+@media (prefers-color-scheme:dark){.meal summary,.card summary{color:var(--turm)}}
+.rec{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.rec a{font-size:14px;font-weight:600;color:var(--nv)}
+.row.locked{opacity:.55;cursor:default}.lock{flex:none;width:22px;text-align:center}
+.warn{border:2px solid var(--turm)}
+.brwrap{display:grid;place-items:center;padding:20px 0}
+.box{width:220px;height:220px;border-radius:24px;background:var(--leaf);color:var(--leafink);display:grid;place-items:center;text-align:center;transform:scale(.7);transition:transform 4s linear}
+.box.p0,.box.p1{transform:scale(1)}.box.p2,.box.p3{transform:scale(.7)}
+#brPhase{font-size:22px;font-weight:700}#brCount{font-size:44px;font-weight:800}
 #installBanner{display:none;background:var(--turm);color:#231a00;padding:10px 14px;text-align:center;font-weight:600}
 #installBanner button{margin-left:8px}
 </style>
@@ -82,28 +93,32 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
   <h1>Gut-health daily</h1>
   <p class="sub" id="dateline">Your 9 challenges, one day at a time</p>
   <div class="hero">
-    <div class="ring" id="ring" style="--p:0"><b><span><span id="score">0</span><small>of 9</small></span></b></div>
+    <div class="ring" id="ring" style="--p:0"><b><span><span id="score">0</span><small id="scoreOf">of 9</small></span></b></div>
     <div class="next"><div class="t" id="nextT">Up next</div><div class="l" id="nextL">…</div></div>
   </div>
   <nav role="tablist">
     <button role="tab" data-v="today" aria-selected="true">Today</button>
-    <button role="tab" data-v="challenges" aria-selected="false">Challenges</button>
+    <button role="tab" data-v="challenges" aria-selected="false">Challenge</button>
     <button role="tab" data-v="grocery" aria-selected="false">Groceries</button>
     <button role="tab" data-v="week" aria-selected="false">Week</button>
+    <button role="tab" data-v="breathe" aria-selected="false">Breathe</button>
     <button role="tab" data-v="settings" aria-selected="false">Settings</button>
   </nav>
 </div></header>
 <main class="wrap">
   <section id="today" class="on">
+    <div class="card" id="chBanner"></div>
     <div class="daybar"><span id="dayType"></span><button class="btn ghost sm" id="vegToggle"></button></div>
     <h2>Today's meals</h2>
     <div class="meals" id="meals"></div>
-    <div id="recipe" style="margin-top:8px"></div>
+    <p class="note" id="protTotal"></p>
+    <details class="card"><summary><b>Eating out in Bengaluru? What to order</b></summary><div id="eatout"></div></details>
     <h2>Schedule</h2>
     <div id="sched"></div>
   </section>
 
   <section id="challenges">
+    <div id="chHead"></div>
     <h2>Tick what you did today</h2>
     <div id="chal"></div>
     <h2>Extra habits</h2>
@@ -134,7 +149,8 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
       <div class="seg" id="gdays"><button data-n="1" aria-pressed="true">Tomorrow</button><button data-n="3" aria-pressed="false">3 days</button><button data-n="7" aria-pressed="false">Week</button></div>
       <button class="btn alt" id="gshare">Share list</button>
     </div>
-    <p class="note" id="gnote">For 1 person. Skip what you already have. Tick items as you buy them.</p>
+    <p id="gtotal"></p>
+    <p class="note" id="gnote">For 1 person. Prices are rough Bengaluru/Hosur prices; your shop may differ. Skip what you already have.</p>
     <div id="glist"></div>
     <p class="msg" id="gmsg"></p>
   </section>
@@ -147,7 +163,34 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
     <div id="special"></div>
   </section>
 
+  <section id="breathe">
+    <h2>Box breathing</h2>
+    <p class="note">Breathe in 4 seconds, hold 4, out 4, hold 4. That is 1 round. Do 10. The phone buzzes at each change.</p>
+    <div class="brwrap"><div class="box" id="brBox"><div><div id="brPhase">Ready</div><div id="brCount">4-4-4-4</div></div></div></div>
+    <div class="bar" style="justify-content:center"><button class="btn" id="brStart">Start breathing</button></div>
+    <p class="msg" id="brRounds" style="text-align:center"></p>
+    <h2>10 min meditation</h2>
+    <div class="card" style="text-align:center">
+      <p class="note" style="margin-top:0">Sit straight, close your eyes, breathe slowly through the nose. When your mind wanders, gently come back to the breath.</p>
+      <div id="medTime" style="font-size:44px;font-weight:800">10:00</div>
+      <div class="bar" style="justify-content:center"><button class="btn alt" id="medStart">Start 10 min meditation</button></div>
+    </div>
+    <p class="note">When both are done, habit 7 is ticked for you (from week 7).</p>
+  </section>
+
   <section id="settings">
+    <div class="card warn">
+      <b>⚠️ Check with your doctor first if you:</b>
+      <ul class="steps"><li>take diabetes medicine or insulin (fasting and less rice can drop sugar too low)</li><li>have kidney disease (protein amount must be set by your doctor)</li><li>have heart problems or knee/joint pain (before fast interval walking)</li><li>are pregnant or breastfeeding</li></ul>
+      <p class="note" style="margin:0">This app gives general food tips, not a diagnosis.</p>
+    </div>
+    <h2>60-day challenge</h2>
+    <div class="card">
+      <label class="f">Start date (day 1)<input type="date" id="chStart"></label>
+      <p class="msg" id="chStartMsg"></p>
+      <div class="bar"><button class="btn ghost sm" id="chToday">Start from today</button><button class="btn ghost sm" id="chReset">Reset to 1 Jan 2027</button></div>
+      <p class="note" style="margin:0">To repeat a week, use the button on the Challenge tab.</p>
+    </div>
     <h2>Reminders on this phone</h2>
     <div class="card">
       <p style="margin-top:0">The app pops up each step of your schedule. It works best when the app was opened recently. For alarms that never miss, also add the calendar file below.</p>
@@ -180,12 +223,9 @@ ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin-bottom:4px}
 
     <h2>Breakfast</h2>
     <div class="card">
-      <p style="margin-top:0">The video suggests the same 30 g protein breakfast every day for 2 weeks.</p>
+      <p style="margin-top:0">South Indian breakfasts change daily. Or pick one fixed high-protein breakfast (from the visceral-fat video).</p>
       <div class="seg" id="bmode" style="flex-direction:column;display:flex"></div>
-    </div>
-    <div class="card">
-      <b>Interval walking: check first</b>
-      <p class="note" style="margin-bottom:0">If you have a heart condition, knee or joint problems, or take insulin, ask your doctor before doing the fast 3-minute rounds. Walk at an easy pace until then.</p>
+      <p class="note" id="bnote"></p>
     </div>
 
     <h2>Backup</h2>
